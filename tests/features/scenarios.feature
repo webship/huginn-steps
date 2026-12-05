@@ -6,6 +6,8 @@ Feature: Scenarios of the automation service
   Background:
     Given I am signed in to the automation service as its admin
 
+  # The demo's own scenario (demo/huginn-demo.rb): a run against another service leaves it out (--tags "not @demo").
+  @demo
   Scenario: The demo's scenario and its export
     Then the scenario "Webship Field Station" should hold the agents "Webship Tide Gauge", "Webship Tide Formatter" and "Webship High Tide Alert"
     And the export of the scenario "Webship Field Station" should name the agents "Webship Tide Gauge", "Webship Tide Formatter" and "Webship High Tide Alert"
