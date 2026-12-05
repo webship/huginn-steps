@@ -53,6 +53,9 @@ jobs:
       - name: Check the JSDoc examples and feature steps against the step regexes
         run: npm run test:examples
 
+      - name: Check that no step types a password through an action
+        run: npm run test:secrets
+
       - name: Check that a feature named on the command line runs alone
         run: npm run test:paths
 

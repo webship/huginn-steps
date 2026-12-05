@@ -167,6 +167,8 @@ Each step's JSDoc in `tests/step-definitions/` gives five examples of its phrasi
 - A user a scenario makes gets a random password, kept in memory for that scenario; the user is removed at its end.
 - The session cookie's value and every page's CSRF token are masked in every failure (with webship-js's own
   `Page:` line), in webship-js's list of the browser's errors, and in the reports.
+- The sign-in sets the password on its field from inside the page, never through an action that types it (an
+  action's arguments are what a trace keeps): `npm run test:secrets` checks every step file for it.
 - No Playwright trace and no HAR file: they would keep the session cookie and the sign-in's form.
 - `npm run test:must-fail` scans the runs' output and reports for the admin's password, a session cookie's value and
   a CSRF token.
@@ -190,6 +192,7 @@ checked shares a phrase with this one.
 ```bash
 npm run test:examples     # each step's five examples match its own definition only
 npm run test:paths        # a feature named on the command line runs alone
+npm run test:secrets      # no step types a password through an action (a trace would keep it)
 npx cucumber-js --dry-run # no undefined or ambiguous step
 npx cucumber-js           # the suite (the demo up, HUGINN_PASSWORD_FILE set)
 npm run test:must-fail    # the assertions that must fail, each with its message and a hint, and the leak scan

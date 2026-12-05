@@ -24,7 +24,8 @@
     "generate-reports": "generate-reports",
     "test:fast": "SLOW_MO=0 cucumber-js --config cucumber.js",
     "demo:build": "bash .github/scripts/build-demo.sh",
-    "demo:remove": "bash .github/scripts/remove-demo.sh"
+    "demo:remove": "bash .github/scripts/remove-demo.sh",
+    "test:secrets": "node tests/check-secrets.js"
   },
   "keywords": [
     "webship-js",

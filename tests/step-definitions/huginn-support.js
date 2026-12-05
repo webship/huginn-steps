@@ -111,7 +111,12 @@ async function signIn(world, username, password) {
     await page.goto(`${base(world)}/users/sign_in`, { waitUntil: 'domcontentloaded' });
   }
   await page.fill('#user_login', username);
-  await page.fill('#user_password', password);
+  // The password set on the field itself, not typed by an action: an action's arguments are what a trace (when a
+  // project turns tracing on) keeps.
+  await page.locator('#user_password').evaluate((input, value) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, password);
   await Promise.all([
     page.waitForURL((u) => !u.pathname.startsWith('/users/sign_in'), { timeout: WAIT.form }).catch(() => {}),
     page.locator('form#new_user input[type=submit], form input[name=commit]').first().click(),
