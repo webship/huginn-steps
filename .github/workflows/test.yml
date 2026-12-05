@@ -69,6 +69,11 @@ jobs:
           openssl rand -hex 64 > "${RUNNER_TEMP}/huginn-secret"
           HUGINN_DEMO_PASSWORD_FILE="${RUNNER_TEMP}/huginn-admin-password" HUGINN_DEMO_SECRET_FILE="${RUNNER_TEMP}/huginn-secret" bash .github/scripts/build-demo.sh "${LINE}"
 
+      # The headless browser's memory, sampled through the suites (the sum of its processes), for the README's peaks.
+      - name: Sample the test browser's memory
+        run: |
+          nohup bash -c 'peak=0; while :; do s=$(ps -eo rss=,args= | awk "/ms-playwright/ && /chrom/ && /headless/ {t+=\$1} END {print t+0}"); [ "$s" -gt "$peak" ] && peak=$s && echo "$peak" > "${RUNNER_TEMP}/browser-peak"; sleep 0.5; done' > /dev/null 2>&1 &
+
       - name: Run the test suite
         env:
           HUGINN_PASSWORD_FILE: ${{ runner.temp }}/huginn-admin-password
@@ -89,6 +94,15 @@ jobs:
         run: npm run test:must-fail
 
       # The server logs the sessions' tokens it ends (32 hex digits): masked here.
+      # memory.peak of the demo's containers (their cgroups) after the suites and the must-fail runs, and the browser's.
+      - name: Memory peaks
+        if: always()
+        run: |
+          for c in "huginn-steps-${LINE//./-}" "huginn-steps-${LINE//./-}-db" ; do
+            echo "${c}: memory.peak $(( $(docker exec "${c}" cat /sys/fs/cgroup/memory.peak 2> /dev/null || echo 0) / 1048576 )) MiB of $(( $(docker exec "${c}" cat /sys/fs/cgroup/memory.max 2> /dev/null || echo 0) / 1048576 )) MiB, oom_kill $(docker exec "${c}" sh -c 'grep oom_kill /sys/fs/cgroup/memory.events | head -1' 2> /dev/null)"
+          done
+          echo "the test browser: peak $(( $(cat "${RUNNER_TEMP}/browser-peak" 2> /dev/null || echo 0) / 1024 )) MiB"
+
       - name: The demo's logs
         if: failure()
         run: docker logs --tail 150 "huginn-steps-${LINE//./-}" 2>&1 | sed -E "s/[0-9a-f]{32,}/…/g" || true
