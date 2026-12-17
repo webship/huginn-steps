@@ -1,5 +1,9 @@
 # huginn-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/huginn-steps) · [GitHub](https://github.com/webship/huginn-steps) · [Issues](https://github.com/webship/huginn-steps/issues) · [Releases](https://github.com/webship/huginn-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/huginn-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/huginn-steps/2.0.x/assets/logo.svg" alt="Huginn logo: this pack supports Huginn" width="96"></p>
 
 Cucumber step definitions for Huginn, for [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser
@@ -48,7 +52,7 @@ pull request is green when the steps hold on the new release.
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/huginn-steps
+npm install --save-dev webship-js @webship-js/huginn-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and tell it the admin and where its password is:
@@ -67,6 +71,8 @@ worldParameters: {
   },
 },
 ```
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-huginn`](https://webship.co/docs/webship-workspace/1.0.x/plugins/huginn) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-huginn#install).
 
 ## Quick start
 
@@ -116,6 +122,17 @@ default seed, whose agents fetch other sites on a schedule. `demo/huginn-demo.rb
 6 scenarios in `tests/features/`: the admin's session and cookie, a user made, signed in, deactivated and refused, an
 event sent by hand and found, a dry run, an agent disabled, enabled and deleted, the demo's scenario and its export,
 and a scenario made of new agents. Run twice, it passes twice: what a scenario makes is removed at its end.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Huginn (the build makes them with its own tools).
+
+| User | Role in Huginn | What they can do |
+| --- | --- | --- |
+| `admin` | admin flag | Users, jobs, all agents |
+| `user` | (not admin) | Own agents and scenarios |
+
+Roles as Huginn documents them: https://github.com/huginn/huginn/blob/master/db/migrate/20120728215449_add_admin_to_users.rb
 
 ## Settings
 
